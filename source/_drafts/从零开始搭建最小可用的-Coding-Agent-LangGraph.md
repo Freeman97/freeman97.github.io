@@ -73,3 +73,22 @@ def lookup_customer_history(
     customer_data = fetch_customer_history(state['customer_id'])
     return Command(update={"customer_history": customer_data}, goto="draft_response")
 ```
+
+## 持久化存储
+* 两类持久化存储类型：checkpointer 和 store
+
+### checkpointer
+* Graph state storage
+* 短期记忆
+* thread-wide
+
+#### checkpoint的读写
+* 写：
+    * 完成一个 step 时直接写
+    * 更新 state 的时候写（创建一个新checkpoint）
+    * 写时机控制：exit(仅执行完成时退出，无论正常或异常)、async（每个step开始前记录，异步），sync（每个step开始前记录，同步）
+    * 原生checkpoint 会记录所有历史快照，使用 `DeltaChannel` 修改为仅记录快照。
+
+### store
+* 自由的 K-V 存储，怎么访问由业务逻辑决定
+* across threads
